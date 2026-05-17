@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pip install *)",
+      "Bash(python run.py)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:8000/login)",
+      "Bash(python -c \"from app.main import app; print\\('OK'\\)\")",
+      "Bash(curl -s http://localhost:8000/login)",
+      "Bash(python -c ' *)",
+      "Bash(taskkill /F /IM python.exe)",
+      "Bash(taskkill /F /IM python3.exe)",
+      "PowerShell(Stop-Process -Force)"
+    ]
+  }
+}
