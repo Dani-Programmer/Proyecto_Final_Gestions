@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Convocatorias{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+      <h2 class="fw-bold mb-0">Convocatorias</h2>
+      <p class="text-muted mb-0">Gestión de convocatorias docentes</p>
+    </div>
+    <a href="/admin/convocatorias/nueva" class="btn btn-uc">
+      <i class="fa fa-plus me-2"></i>Nueva Convocatoria
+    </a>
+  </div>
+
+  <div class="card">
+    <div class="card-body p-0">
+      {% if convocatorias %}
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>#</th>
+              <th>Título</th>
+              <th>Departamento</th>
+              <th>Plazas</th>
+              <th>Aplicaciones</th>
+              <th>Puntaje mín.</th>
+              <th>Cierre</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in convocatorias %}
+            <tr>
+              <td class="text-muted small">{{ c.id }}</td>
+              <td>
+                <a href="/admin/convocatorias/{{ c.id }}" class="fw-semibold text-decoration-none">{{ c.titulo }}</a>
+                {% if c.requisitos %}<div class="small text-muted">{{ c.requisitos|length }} requisito(s)</div>{% endif %}
+              </td>
+              <td class="small">{{ c.departamento or '—' }}</td>
+              <td class="text-center fw-bold">{{ c.num_plazas }}</td>
+              <td class="text-center">{{ c.aplicaciones|length }}</td>
+              <td class="text-center">{{ c.puntaje_minimo }}%</td>
+              <td class="small">
+                {% if c.fecha_cierre %}
+                  {{ c.fecha_cierre.strftime('%d/%m/%Y') }}
+                {% else %}—{% endif %}
+              </td>
+              <td>
+                {% if c.activa %}
+                <span class="badge bg-success-subtle text-success border border-success-subtle">Activa</span>
+                {% else %}
+                <span class="badge bg-secondary-subtle text-secondary">Cerrada</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="d-flex gap-1">
+                  <a href="/admin/convocatorias/{{ c.id }}" class="btn btn-sm btn-outline-primary"><i class="fa fa-eye"></i></a>
+                  <form method="post" action="/admin/convocatorias/{{ c.id }}/toggle" class="d-inline">
+                    <button class="btn btn-sm {% if c.activa %}btn-outline-warning{% else %}btn-outline-success{% endif %}"
+                            title="{% if c.activa %}Cerrar{% else %}Abrir{% endif %}">
+                      <i class="fa {% if c.activa %}fa-lock{% else %}fa-lock-open{% endif %}"></i>
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="text-center py-5 text-muted">
+        <i class="fa fa-bullhorn fa-3x mb-3 opacity-25"></i>
+        <p class="mb-3">No hay convocatorias creadas aún.</p>
+        <a href="/admin/convocatorias/nueva" class="btn btn-uc">Crear primera convocatoria</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

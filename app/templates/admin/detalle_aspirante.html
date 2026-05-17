@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% block title %}Aspirante — {{ aplicacion.user.nombre_completo }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <a href="/admin/convocatorias/{{ aplicacion.convocatoria_id }}" class="btn btn-sm btn-outline-secondary">
+      <i class="fa fa-arrow-left"></i>
+    </a>
+    <div>
+      <h2 class="fw-bold mb-0">{{ aplicacion.user.nombre_completo }}</h2>
+      <p class="text-muted mb-0">Aplicación para: <strong>{{ aplicacion.convocatoria.titulo }}</strong></p>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Panel izquierdo: info y acciones -->
+    <div class="col-lg-4">
+
+      <!-- Puntaje -->
+      <div class="card mb-3 {% if aplicacion.puntaje is not none %}border-{% if aplicacion.puntaje >= aplicacion.convocatoria.puntaje_minimo %}success{% else %}danger{% endif %}{% endif %}">
+        <div class="card-body text-center py-4">
+          {% if aplicacion.puntaje is not none %}
+          <div class="score-circle {% if aplicacion.puntaje >= aplicacion.convocatoria.puntaje_minimo %}score-pass{% else %}score-fail{% endif %} mx-auto mb-3">
+            {{ aplicacion.puntaje }}%
+          </div>
+          {% if aplicacion.puntaje >= aplicacion.convocatoria.puntaje_minimo %}
+          <div class="text-success fw-bold"><i class="fa fa-circle-check me-1"></i>Cumple requisitos</div>
+          {% else %}
+          <div class="text-danger fw-bold"><i class="fa fa-circle-xmark me-1"></i>No cumple requisitos</div>
+          {% endif %}
+          <div class="text-muted small mt-1">Puntaje mínimo: {{ aplicacion.convocatoria.puntaje_minimo }}%</div>
+          {% else %}
+          <div class="text-muted">
+            <i class="fa fa-hourglass-half fa-2x mb-2"></i>
+            <p>Sin evaluar</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Acciones -->
+      <div class="card mb-3">
+        <div class="card-header fw-semibold"><i class="fa fa-gear me-2 text-uc"></i>Acciones</div>
+        <div class="card-body d-flex flex-column gap-2">
+          {% if aplicacion.datos_extraidos %}
+          <form method="post" action="/admin/aspirante/{{ aplicacion.id }}/evaluar">
+            <button class="btn btn-uc w-100">
+              <i class="fa fa-calculator me-2"></i>Re-evaluar con IA
+            </button>
+          </form>
+          {% endif %}
+          <form method="post" action="/admin/aspirante/{{ aplicacion.id }}/estado">
+            <div class="d-flex gap-2">
+              <select name="estado" class="form-select">
+                <option value="pendiente" {% if aplicacion.estado=='pendiente' %}selected{% endif %}>Pendiente</option>
+                <option value="en_revision" {% if aplicacion.estado=='en_revision' %}selected{% endif %}>En revisión</option>
+                <option value="aprobado" {% if aplicacion.estado=='aprobado' %}selected{% endif %}>Aprobado</option>
+                <option value="rechazado" {% if aplicacion.estado=='rechazado' %}selected{% endif %}>Rechazado</option>
+              </select>
+              <button class="btn btn-outline-primary">Guardar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Info básica del CV -->
+      {% if aplicacion.datos_extraidos %}
+      {% set cv = aplicacion.datos_extraidos %}
+      <div class="card">
+        <div class="card-header fw-semibold"><i class="fa fa-address-card me-2 text-uc"></i>Datos de Contacto</div>
+        <div class="card-body small">
+          {% if cv.email %}<div class="mb-1"><i class="fa fa-envelope text-muted me-2"></i>{{ cv.email }}</div>{% endif %}
+          {% if cv.telefono %}<div class="mb-1"><i class="fa fa-phone text-muted me-2"></i>{{ cv.telefono }}</div>{% endif %}
+          {% if cv.ciudad %}<div class="mb-1"><i class="fa fa-location-dot text-muted me-2"></i>{{ cv.ciudad }}</div>{% endif %}
+          {% if cv.cedula %}<div class="mb-1"><i class="fa fa-id-card text-muted me-2"></i>CC {{ cv.cedula }}</div>{% endif %}
+          {% if aplicacion.cv_filename %}
+          <hr class="my-2"/>
+          <div><i class="fa fa-file-pdf text-danger me-2"></i>{{ aplicacion.cv_filename }}</div>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Panel derecho: CV completo y evaluación -->
+    <div class="col-lg-8">
+      {% if aplicacion.datos_extraidos %}
+      {% set cv = aplicacion.datos_extraidos %}
+
+      {% if cv.resumen_perfil %}
+      <div class="card mb-3">
+        <div class="card-header fw-semibold"><i class="fa fa-user me-2 text-uc"></i>Perfil del Candidato</div>
+        <div class="card-body">{{ cv.resumen_perfil }}</div>
+      </div>
+      {% endif %}
+
+      <!-- Educación -->
+      {% if cv.educacion %}
+      <div class="card mb-3">
+        <div class="card-header fw-semibold"><i class="fa fa-graduation-cap me-2 text-uc"></i>Educación</div>
+        <ul class="list-group list-group-flush">
+          {% for edu in cv.educacion %}
+          <li class="list-group-item py-3">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <div class="fw-semibold">{{ edu.titulo }}</div>
+                <div class="text-muted small">{{ edu.institucion or '' }}</div>
+              </div>
+              <div class="text-end">
+                <span class="badge bg-uc-pale text-uc">{{ edu.nivel.replace('_',' ').title() }}</span>
+                {% if edu.anio_finalizacion %}
+                <div class="small text-muted mt-1">{{ edu.anio_finalizacion }}</div>
+                {% elif edu.en_curso %}
+                <div class="small text-warning mt-1">En curso</div>
+                {% endif %}
+              </div>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      <!-- Experiencia -->
+      {% if cv.experiencia_laboral %}
+      <div class="card mb-3">
+        <div class="card-header fw-semibold"><i class="fa fa-briefcase me-2 text-uc"></i>Experiencia Laboral</div>
+        <ul class="list-group list-group-flush">
+          {% for exp in cv.experiencia_laboral %}
+          <li class="list-group-item py-3">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <div class="fw-semibold">{{ exp.cargo }}</div>
+                <div class="text-muted small">{{ exp.institucion or '' }}</div>
+                {% if exp.fecha_inicio %}
+                <div class="small text-muted">{{ exp.fecha_inicio }} — {{ exp.fecha_fin or 'Actual' }}</div>
+                {% endif %}
+              </div>
+              <div class="text-end">
+                {% if exp.anios_aproximados %}
+                <span class="badge bg-light text-dark border">{{ exp.anios_aproximados }} año(s)</span>
+                {% endif %}
+                {% if exp.es_docencia %}
+                <div><span class="badge bg-info-subtle text-info border border-info-subtle mt-1">Docencia</span></div>
+                {% endif %}
+              </div>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      <!-- Publicaciones e idiomas en fila -->
+      <div class="row g-3 mb-3">
+        {% if cv.publicaciones %}
+        <div class="col-md-7">
+          <div class="card h-100">
+            <div class="card-header fw-semibold"><i class="fa fa-book me-2 text-uc"></i>Publicaciones ({{ cv.publicaciones|length }})</div>
+            <ul class="list-group list-group-flush">
+              {% for pub in cv.publicaciones %}
+              <li class="list-group-item small py-2">
+                <div class="fw-semibold">{{ pub.titulo[:80] }}{% if pub.titulo|length > 80 %}…{% endif %}</div>
+                <div class="text-muted">{{ pub.tipo.title() }} {% if pub.anio %}· {{ pub.anio }}{% endif %}</div>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+        {% endif %}
+        {% if cv.idiomas %}
+        <div class="col-md-5">
+          <div class="card h-100">
+            <div class="card-header fw-semibold"><i class="fa fa-language me-2 text-uc"></i>Idiomas</div>
+            <ul class="list-group list-group-flush">
+              {% for lang in cv.idiomas %}
+              <li class="list-group-item d-flex justify-content-between align-items-center small py-2">
+                <span class="fw-semibold">{{ lang.idioma }}</span>
+                <span class="badge bg-secondary-subtle text-secondary border">{{ lang.nivel.title() }}</span>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+
+      {% endif %}{# fin datos_extraidos #}
+
+      <!-- Evaluación detallada -->
+      {% if aplicacion.observaciones %}
+      <div class="card">
+        <div class="card-header fw-semibold"><i class="fa fa-clipboard-check me-2 text-uc"></i>Resultado de Evaluación</div>
+        <div class="card-body">
+          <pre class="mb-0 small" style="white-space:pre-wrap;font-family:inherit">{{ aplicacion.observaciones }}</pre>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

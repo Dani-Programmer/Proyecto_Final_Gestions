@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Mi Panel{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width:960px">
+  <div class="mb-4">
+    <h2 class="fw-bold mb-0">Bienvenido, {{ user.nombre }}</h2>
+    <p class="text-muted">Convocatoria Docente — Universidad de Caldas 2024</p>
+  </div>
+
+  <!-- Mis aplicaciones -->
+  <div class="card mb-4">
+    <div class="card-header fw-semibold d-flex justify-content-between align-items-center">
+      <span><i class="fa fa-file-lines me-2 text-uc"></i>Mis Aplicaciones</span>
+      <span class="badge bg-secondary rounded-pill">{{ mis_aplicaciones|length }}</span>
+    </div>
+    <div class="card-body p-0">
+      {% if mis_aplicaciones %}
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Convocatoria</th>
+              <th>Puntaje</th>
+              <th>Estado</th>
+              <th>Fecha</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for a in mis_aplicaciones %}
+            <tr>
+              <td>
+                <div class="fw-semibold">{{ a.convocatoria.titulo }}</div>
+                <div class="small text-muted">{{ a.convocatoria.departamento or '' }}</div>
+              </td>
+              <td>
+                {% if a.puntaje is not none %}
+                <div class="d-flex align-items-center gap-2">
+                  <div class="progress" style="height:8px;width:80px">
+                    <div class="progress-bar {% if a.puntaje >= a.convocatoria.puntaje_minimo %}bg-success{% else %}bg-danger{% endif %}"
+                         style="width:{{ a.puntaje }}%"></div>
+                  </div>
+                  <span class="small fw-bold {% if a.puntaje >= a.convocatoria.puntaje_minimo %}text-success{% else %}text-danger{% endif %}">
+                    {{ a.puntaje }}%
+                  </span>
+                </div>
+                {% else %}
+                <span class="text-muted small">—</span>
+                {% endif %}
+              </td>
+              <td>
+                {% set clases = {'pendiente':'bg-secondary','en_revision':'bg-warning text-dark','aprobado':'bg-success','rechazado':'bg-danger'} %}
+                <span class="badge {{ clases.get(a.estado,'bg-secondary') }}">
+                  {{ a.estado.replace('_',' ').title() }}
+                </span>
+              </td>
+              <td class="small text-muted">{{ a.created_at.strftime('%d/%m/%Y') }}</td>
+              <td>
+                <a href="/aspirante/resultado/{{ a.id }}" class="btn btn-sm btn-outline-primary">
+                  <i class="fa fa-eye me-1"></i>Ver resultado
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="text-center py-4 text-muted">
+        <i class="fa fa-file-circle-plus fa-2x mb-2 opacity-25"></i>
+        <p class="mb-0">Aún no has aplicado a ninguna convocatoria.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Convocatorias disponibles -->
+  <h5 class="fw-bold mb-3"><i class="fa fa-bullhorn me-2 text-uc"></i>Convocatorias Disponibles</h5>
+  {% if convocatorias %}
+  <div class="row g-3">
+    {% for c in convocatorias %}
+    <div class="col-md-6">
+      <div class="card h-100 border {% if c.id in aplicadas_ids %}border-success{% endif %}">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <h6 class="fw-bold mb-0">{{ c.titulo }}</h6>
+            {% if c.id in aplicadas_ids %}
+            <span class="badge bg-success-subtle text-success border border-success-subtle">Aplicado</span>
+            {% else %}
+            <span class="badge bg-success">Abierta</span>
+            {% endif %}
+          </div>
+          {% if c.departamento %}<p class="small text-muted mb-1"><i class="fa fa-building me-1"></i>{{ c.departamento }}</p>{% endif %}
+          {% if c.descripcion %}<p class="small text-muted mb-2">{{ c.descripcion[:120] }}{% if c.descripcion|length > 120 %}…{% endif %}</p>{% endif %}
+          <div class="d-flex justify-content-between align-items-center mt-3">
+            <div class="small text-muted">
+              <i class="fa fa-users me-1"></i>{{ c.num_plazas }} plaza(s) ·
+              <i class="fa fa-calendar me-1 ms-1"></i>Cierre: {{ c.fecha_cierre.strftime('%d/%m/%Y') if c.fecha_cierre else '—' }}
+            </div>
+            {% if c.id not in aplicadas_ids %}
+            <a href="/aspirante/aplicar/{{ c.id }}" class="btn btn-sm btn-uc">
+              <i class="fa fa-paper-plane me-1"></i>Aplicar
+            </a>
+            {% else %}
+            <a href="/aspirante/resultado/{{ mis_aplicaciones|selectattr('convocatoria_id','eq',c.id)|first|attr('id') }}" class="btn btn-sm btn-outline-success">
+              Ver resultado
+            </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="card">
+    <div class="card-body text-center py-4 text-muted">
+      <i class="fa fa-bullhorn fa-2x mb-2 opacity-25"></i>
+      <p class="mb-0">No hay convocatorias abiertas en este momento.</p>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

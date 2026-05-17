@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Aplicar — {{ convocatoria.titulo }}{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width:680px">
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <a href="/aspirante/" class="btn btn-sm btn-outline-secondary"><i class="fa fa-arrow-left"></i></a>
+    <div>
+      <h2 class="fw-bold mb-0">Aplicar a Convocatoria</h2>
+      <p class="text-muted mb-0">{{ convocatoria.titulo }}</p>
+    </div>
+  </div>
+
+  <!-- Info convocatoria -->
+  <div class="card mb-4 border-0 bg-uc-pale">
+    <div class="card-body">
+      <div class="row g-3 small">
+        <div class="col-6">
+          <span class="text-muted">Departamento</span>
+          <div class="fw-semibold">{{ convocatoria.departamento or 'No especificado' }}</div>
+        </div>
+        <div class="col-6">
+          <span class="text-muted">Plazas disponibles</span>
+          <div class="fw-semibold">{{ convocatoria.num_plazas }}</div>
+        </div>
+        <div class="col-6">
+          <span class="text-muted">Cierre de convocatoria</span>
+          <div class="fw-semibold">{{ convocatoria.fecha_cierre.strftime('%d de %B de %Y') if convocatoria.fecha_cierre else '—' }}</div>
+        </div>
+        <div class="col-6">
+          <span class="text-muted">Requisitos definidos</span>
+          <div class="fw-semibold">{{ convocatoria.requisitos|length }} criterio(s)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if error %}
+  <div class="alert alert-danger d-flex align-items-center gap-2">
+    <i class="fa fa-triangle-exclamation"></i> {{ error }}
+  </div>
+  {% endif %}
+
+  <!-- Formulario upload -->
+  <div class="card">
+    <div class="card-header fw-semibold"><i class="fa fa-upload me-2 text-uc"></i>Subir Hoja de Vida</div>
+    <div class="card-body">
+      <p class="text-muted small mb-3">
+        Sube tu hoja de vida en formato <strong>PDF o DOCX</strong>.
+        La IA extraerá automáticamente tu información y evaluará tu perfil contra los requisitos de la convocatoria.
+      </p>
+
+      <form method="post" action="/aspirante/aplicar/{{ convocatoria.id }}"
+            enctype="multipart/form-data" id="uploadForm">
+
+        <!-- Drop zone -->
+        <div class="drop-zone mb-3" id="dropZone" onclick="document.getElementById('cvFile').click()">
+          <div id="dropContent">
+            <i class="fa fa-cloud-arrow-up fa-3x text-uc mb-2"></i>
+            <p class="mb-1 fw-semibold">Arrastra tu CV aquí o haz clic para seleccionar</p>
+            <p class="small text-muted">PDF o DOCX — Máximo 10 MB</p>
+          </div>
+          <div id="fileSelected" class="d-none">
+            <i class="fa fa-file-pdf fa-2x text-success mb-2"></i>
+            <p class="mb-0 fw-semibold" id="fileName"></p>
+            <p class="small text-muted" id="fileSize"></p>
+          </div>
+        </div>
+        <input type="file" name="cv_file" id="cvFile" accept=".pdf,.docx" class="d-none" required/>
+
+        <!-- Requisitos -->
+        {% if convocatoria.requisitos %}
+        <div class="alert alert-info small d-flex gap-2 align-items-start">
+          <i class="fa fa-circle-info mt-1"></i>
+          <div>
+            <strong>La IA evaluará automáticamente:</strong>
+            <ul class="mb-0 mt-1 ps-3">
+              {% for r in convocatoria.requisitos %}
+              <li>{{ r.nombre }} (peso: {{ r.peso }}%{% if r.obligatorio %}, <strong>obligatorio</strong>{% endif %})</li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+        {% endif %}
+
+        <button type="submit" class="btn btn-uc w-100 fw-semibold py-2" id="submitBtn">
+          <i class="fa fa-paper-plane me-2"></i>Enviar Aplicación
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const dropZone = document.getElementById('dropZone');
+const fileInput = document.getElementById('cvFile');
+
+fileInput.addEventListener('change', showFile);
+
+['dragover','dragenter'].forEach(e => dropZone.addEventListener(e, ev => {
+  ev.preventDefault(); dropZone.classList.add('drag-over');
+}));
+['dragleave','drop'].forEach(e => dropZone.addEventListener(e, () => dropZone.classList.remove('drag-over')));
+
+dropZone.addEventListener('drop', ev => {
+  ev.preventDefault();
+  fileInput.files = ev.dataTransfer.files;
+  showFile();
+});
+
+function showFile() {
+  const f = fileInput.files[0];
+  if (!f) return;
+  document.getElementById('dropContent').classList.add('d-none');
+  document.getElementById('fileSelected').classList.remove('d-none');
+  document.getElementById('fileName').textContent = f.name;
+  document.getElementById('fileSize').textContent = (f.size/1024/1024).toFixed(2) + ' MB';
+}
+
+document.getElementById('uploadForm').addEventListener('submit', function() {
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Procesando con IA…';
+});
+</script>
+{% endblock %}

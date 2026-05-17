@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Resultado de Aplicación{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width:760px">
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <a href="/aspirante/" class="btn btn-sm btn-outline-secondary"><i class="fa fa-arrow-left"></i></a>
+    <div>
+      <h2 class="fw-bold mb-0">Resultado de tu Aplicación</h2>
+      <p class="text-muted mb-0">{{ aplicacion.convocatoria.titulo }}</p>
+    </div>
+  </div>
+
+  <!-- Resultado principal -->
+  <div class="card mb-4 {% if aplicacion.estado == 'aprobado' %}border-success{% elif aplicacion.estado == 'rechazado' %}border-danger{% endif %}">
+    <div class="card-body text-center py-4">
+      {% if aplicacion.puntaje is not none %}
+      <div class="score-circle {% if aplicacion.puntaje >= aplicacion.convocatoria.puntaje_minimo %}score-pass{% else %}score-fail{% endif %} mx-auto mb-3">
+        {{ aplicacion.puntaje }}%
+      </div>
+      <h4 class="fw-bold mb-1">
+        {% if aplicacion.puntaje >= aplicacion.convocatoria.puntaje_minimo %}
+        <span class="text-success"><i class="fa fa-circle-check me-2"></i>Perfil Calificado</span>
+        {% else %}
+        <span class="text-danger"><i class="fa fa-circle-xmark me-2"></i>Perfil No Calificado</span>
+        {% endif %}
+      </h4>
+      <p class="text-muted mb-3">Puntaje mínimo requerido: {{ aplicacion.convocatoria.puntaje_minimo }}%</p>
+      {% else %}
+      <div class="py-2">
+        <i class="fa fa-hourglass-half fa-3x text-warning mb-3"></i>
+        <h5 class="fw-bold">Aplicación recibida</h5>
+        <p class="text-muted">Tu solicitud está siendo revisada por el equipo administrativo.</p>
+      </div>
+      {% endif %}
+
+      {% set estado_info = {
+        'pendiente': ('bg-secondary', 'Pendiente de revisión'),
+        'en_revision': ('bg-warning text-dark', 'En revisión'),
+        'aprobado': ('bg-success', 'Pre-aprobado'),
+        'rechazado': ('bg-danger', 'No continúa proceso')
+      } %}
+      {% set info = estado_info.get(aplicacion.estado, ('bg-secondary', aplicacion.estado)) %}
+      <span class="badge {{ info[0] }} px-3 py-2 fs-6">{{ info[1] }}</span>
+    </div>
+  </div>
+
+  <!-- Info CV extraído -->
+  {% if aplicacion.datos_extraidos %}
+  {% set cv = aplicacion.datos_extraidos %}
+  <div class="card mb-3">
+    <div class="card-header fw-semibold"><i class="fa fa-robot me-2 text-uc"></i>Datos Extraídos por IA</div>
+    <div class="card-body">
+      {% if cv.get('_extraccion') == 'basica_sin_ia' %}
+      <div class="alert alert-warning small mb-3">
+        <i class="fa fa-triangle-exclamation me-1"></i>
+        Extracción básica (sin API de IA configurada). Algunos campos pueden no haberse detectado automáticamente.
+      </div>
+      {% endif %}
+
+      <div class="row g-3 small mb-3">
+        {% if cv.nombre_completo %}<div class="col-md-6"><span class="text-muted">Nombre:</span> <strong>{{ cv.nombre_completo }}</strong></div>{% endif %}
+        {% if cv.email %}<div class="col-md-6"><span class="text-muted">Email:</span> {{ cv.email }}</div>{% endif %}
+        {% if cv.telefono %}<div class="col-md-6"><span class="text-muted">Teléfono:</span> {{ cv.telefono }}</div>{% endif %}
+        {% if cv.ciudad %}<div class="col-md-6"><span class="text-muted">Ciudad:</span> {{ cv.ciudad }}</div>{% endif %}
+      </div>
+
+      <div class="row g-2 small">
+        <div class="col-sm-4 text-center p-2 bg-light rounded">
+          <div class="fw-bold fs-5 text-uc">{{ cv.educacion|length if cv.educacion else 0 }}</div>
+          <div class="text-muted">Títulos</div>
+        </div>
+        <div class="col-sm-4 text-center p-2 bg-light rounded">
+          <div class="fw-bold fs-5 text-uc">{{ cv.experiencia_laboral|length if cv.experiencia_laboral else 0 }}</div>
+          <div class="text-muted">Cargos</div>
+        </div>
+        <div class="col-sm-4 text-center p-2 bg-light rounded">
+          <div class="fw-bold fs-5 text-uc">{{ cv.publicaciones|length if cv.publicaciones else 0 }}</div>
+          <div class="text-muted">Publicaciones</div>
+        </div>
+      </div>
+
+      {% if cv.resumen_perfil %}
+      <div class="mt-3 p-3 bg-uc-pale rounded small">
+        <i class="fa fa-quote-left text-uc me-1"></i>{{ cv.resumen_perfil }}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Evaluación detallada -->
+  {% if aplicacion.observaciones %}
+  <div class="card mb-3">
+    <div class="card-header fw-semibold"><i class="fa fa-clipboard-list me-2 text-uc"></i>Detalle de Evaluación por Requisito</div>
+    <div class="card-body">
+      <pre class="mb-0 small" style="white-space:pre-wrap;font-family:inherit;line-height:1.8">{{ aplicacion.observaciones }}</pre>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="text-center mt-3">
+    <a href="/aspirante/" class="btn btn-outline-secondary me-2"><i class="fa fa-house me-1"></i>Volver al inicio</a>
+    {% if aplicacion.estado == 'pendiente' %}
+    <span class="text-muted small">El administrador revisará tu solicitud próximamente.</span>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

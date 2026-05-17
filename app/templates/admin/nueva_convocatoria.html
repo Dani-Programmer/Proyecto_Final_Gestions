@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% block title %}Nueva Convocatoria{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width:820px">
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <a href="/admin/convocatorias" class="btn btn-sm btn-outline-secondary"><i class="fa fa-arrow-left"></i></a>
+    <div>
+      <h2 class="fw-bold mb-0">Nueva Convocatoria</h2>
+      <p class="text-muted mb-0">Define los datos y requisitos de evaluación</p>
+    </div>
+  </div>
+
+  <form method="post" action="/admin/convocatorias/nueva" id="formConvocatoria">
+    <input type="hidden" name="requisitos_json" id="requisitosJson" value="[]"/>
+
+    <!-- Info básica -->
+    <div class="card mb-4">
+      <div class="card-header fw-semibold"><i class="fa fa-info-circle me-2 text-uc"></i>Información General</div>
+      <div class="card-body">
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Título de la convocatoria <span class="text-danger">*</span></label>
+          <input type="text" name="titulo" class="form-control" placeholder="Ej: Docente Facultad de Ingeniería — Programación" required/>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Departamento / Facultad</label>
+            <input type="text" name="departamento" class="form-control" placeholder="Ej: Ingeniería de Sistemas"/>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-semibold">Número de plazas</label>
+            <input type="number" name="num_plazas" class="form-control" value="1" min="1"/>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-semibold">Fecha de cierre <span class="text-danger">*</span></label>
+            <input type="date" name="fecha_cierre" class="form-control" required/>
+          </div>
+        </div>
+        <div class="mt-3">
+          <label class="form-label fw-semibold">Descripción</label>
+          <textarea name="descripcion" class="form-control" rows="3" placeholder="Descripción del cargo, perfil requerido..."></textarea>
+        </div>
+        <div class="mt-3" style="max-width:240px">
+          <label class="form-label fw-semibold">Puntaje mínimo para aprobar (%)</label>
+          <input type="number" name="puntaje_minimo" class="form-control" value="60" min="0" max="100" step="1"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- Requisitos -->
+    <div class="card mb-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-semibold"><i class="fa fa-list-check me-2 text-uc"></i>Requisitos de Evaluación</span>
+        <button type="button" class="btn btn-sm btn-uc" onclick="addRequisito()">
+          <i class="fa fa-plus me-1"></i>Agregar requisito
+        </button>
+      </div>
+      <div class="card-body">
+        <p class="text-muted small mb-3">
+          Define los criterios con los que se evaluará automáticamente cada hoja de vida.
+          El peso de cada requisito determina su importancia relativa en el puntaje final.
+        </p>
+        <div id="requisitosContainer">
+          <!-- Se agregan dinámicamente -->
+        </div>
+        <div id="emptyReqs" class="text-center py-3 text-muted small">
+          <i class="fa fa-circle-info me-1"></i> Sin requisitos configurados. La evaluación será manual.
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex gap-2 justify-content-end">
+      <a href="/admin/convocatorias" class="btn btn-outline-secondary">Cancelar</a>
+      <button type="submit" class="btn btn-uc fw-semibold px-4">
+        <i class="fa fa-save me-2"></i>Crear Convocatoria
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- Plantilla de requisito -->
+<template id="requisitoTemplate">
+  <div class="req-item border rounded p-3 mb-2 bg-light">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold mb-1">Nombre del requisito</label>
+        <input type="text" class="form-control form-control-sm req-nombre" placeholder="Ej: Título de maestría"/>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold mb-1">Tipo</label>
+        <select class="form-select form-select-sm req-tipo" onchange="onTipoChange(this)">
+          <option value="educacion">Educación</option>
+          <option value="experiencia">Experiencia total</option>
+          <option value="experiencia_docencia">Experiencia docente</option>
+          <option value="publicaciones">Publicaciones</option>
+          <option value="idioma">Idioma</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold mb-1">Valor mínimo</label>
+        <div class="req-valor-container">
+          <select class="form-select form-select-sm req-valor req-edu">
+            <option value="pregrado">Pregrado</option>
+            <option value="especializacion">Especialización</option>
+            <option value="maestria" selected>Maestría</option>
+            <option value="doctorado">Doctorado</option>
+          </select>
+          <input type="number" class="form-control form-control-sm req-valor req-num d-none" placeholder="0" min="0" step="0.5"/>
+          <input type="text" class="form-control form-control-sm req-valor req-txt d-none" placeholder="Ej: inglés"/>
+        </div>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold mb-1">Peso (%)</label>
+        <input type="number" class="form-control form-control-sm req-peso" value="20" min="1" max="100"/>
+      </div>
+      <div class="col-md-1">
+        <label class="form-label small fw-semibold mb-1">Obligatorio</label>
+        <div class="form-check mt-1">
+          <input type="checkbox" class="form-check-input req-obligatorio"/>
+        </div>
+      </div>
+      <div class="col-md-1 text-end">
+        <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeRequisito(this)">
+          <i class="fa fa-trash"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</template>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let requisitos = [];
+
+function updateEmptyState() {
+  document.getElementById('emptyReqs').style.display = requisitos.length ? 'none' : 'block';
+}
+
+function addRequisito() {
+  const tmpl = document.getElementById('requisitoTemplate').content.cloneNode(true);
+  const container = document.getElementById('requisitosContainer');
+  container.appendChild(tmpl);
+  updateEmptyState();
+}
+
+function onTipoChange(select) {
+  const item = select.closest('.req-item');
+  const tipo = select.value;
+  item.querySelector('.req-edu').classList.toggle('d-none', tipo !== 'educacion');
+  item.querySelector('.req-num').classList.toggle('d-none', !['experiencia','experiencia_docencia','publicaciones'].includes(tipo));
+  item.querySelector('.req-txt').classList.toggle('d-none', tipo !== 'idioma');
+}
+
+function removeRequisito(btn) {
+  btn.closest('.req-item').remove();
+  updateEmptyState();
+}
+
+document.getElementById('formConvocatoria').addEventListener('submit', function() {
+  const items = document.querySelectorAll('.req-item');
+  requisitos = Array.from(items).map(item => {
+    const tipo = item.querySelector('.req-tipo').value;
+    let valor;
+    if (tipo === 'educacion') valor = item.querySelector('.req-edu').value;
+    else if (tipo === 'idioma') valor = item.querySelector('.req-txt').value;
+    else valor = parseFloat(item.querySelector('.req-num').value) || 0;
+    return {
+      nombre: item.querySelector('.req-nombre').value,
+      tipo,
+      valor_minimo: valor,
+      peso: parseInt(item.querySelector('.req-peso').value) || 10,
+      obligatorio: item.querySelector('.req-obligatorio').checked
+    };
+  }).filter(r => r.nombre);
+  document.getElementById('requisitosJson').value = JSON.stringify(requisitos);
+});
+</script>
+{% endblock %}

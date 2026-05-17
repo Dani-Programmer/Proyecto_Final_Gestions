@@ -1,0 +1,174 @@
+/* ═══════════════════════════════════════════════
+   Universidad de Caldas — Sistema de Aspirantes
+   ═══════════════════════════════════════════════ */
+
+:root {
+  --uc-green:       #1b5e3b;
+  --uc-green-mid:   #2e7d32;
+  --uc-green-light: #43a047;
+  --uc-pale:        #e8f5e9;
+  --uc-gold:        #f9a825;
+  --sidebar-w:      260px;
+}
+
+/* ── Body & layout ── */
+body {
+  background: #f4f6f8;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  color: #212529;
+}
+
+main.with-nav { padding-top: 64px; }
+
+/* ── Navbar ── */
+.uc-navbar {
+  background: linear-gradient(135deg, var(--uc-green) 0%, var(--uc-green-mid) 100%);
+  box-shadow: 0 2px 8px rgba(0,0,0,.25);
+  height: 64px;
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1030;
+}
+
+.brand-icon {
+  width: 38px; height: 38px;
+  background: rgba(255,255,255,.15);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+}
+.brand-title  { font-size: .92rem; font-weight: 700; line-height: 1.2; }
+.brand-sub    { font-size: .7rem; opacity: .75; }
+
+.uc-navbar .nav-link { font-size: .85rem; padding: .35rem .7rem; border-radius: 6px; }
+.uc-navbar .nav-link:hover { background: rgba(255,255,255,.12); }
+
+/* ── Auth pages ── */
+.auth-bg {
+  background: linear-gradient(135deg, var(--uc-green) 0%, #1a3a28 100%);
+  min-height: 100vh;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  border: none;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.auth-header {
+  background: linear-gradient(135deg, var(--uc-green-mid), var(--uc-green));
+  color: white;
+  padding: 2rem 1.5rem 1.5rem;
+}
+
+.auth-icon {
+  width: 60px; height: 60px;
+  background: rgba(255,255,255,.15);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto;
+  color: white;
+}
+
+/* ── Buttons ── */
+.btn-uc {
+  background: linear-gradient(135deg, var(--uc-green-mid), var(--uc-green));
+  color: white;
+  border: none;
+  transition: opacity .2s, transform .1s;
+}
+.btn-uc:hover  { color: white; opacity: .9; transform: translateY(-1px); }
+.btn-uc:active { transform: translateY(0); }
+
+/* ── Colors & utilities ── */
+.text-uc        { color: var(--uc-green-mid) !important; }
+.bg-uc          { background: var(--uc-green-mid) !important; }
+.bg-uc-pale     { background: var(--uc-pale) !important; }
+.border-uc      { border-color: var(--uc-green-mid) !important; }
+
+/* ── Stat cards ── */
+.stat-card {
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.06);
+  transition: transform .2s, box-shadow .2s;
+}
+.stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 20px rgba(0,0,0,.1);
+}
+.stat-icon {
+  width: 44px; height: 44px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+  margin-bottom: .75rem;
+}
+.stat-value { font-size: 2rem; font-weight: 800; line-height: 1; margin-bottom: .25rem; }
+.stat-label { font-size: .78rem; color: #6c757d; text-transform: uppercase; letter-spacing: .03em; }
+
+/* ── Cards general ── */
+.card {
+  border: 1px solid #e9ecef;
+  border-radius: 12px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.card-header {
+  background: white;
+  border-bottom: 1px solid #e9ecef;
+  padding: .85rem 1.25rem;
+  border-radius: 12px 12px 0 0 !important;
+}
+
+/* ── Score circle ── */
+.score-circle {
+  width: 100px; height: 100px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem; font-weight: 800;
+  border: 4px solid;
+}
+.score-pass {
+  background: #f0fdf4;
+  border-color: #22c55e;
+  color: #16a34a;
+}
+.score-fail {
+  background: #fff5f5;
+  border-color: #ef4444;
+  color: #dc2626;
+}
+
+/* ── File drop zone ── */
+.drop-zone {
+  border: 2px dashed #ced4da;
+  border-radius: 12px;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .2s, background .2s;
+}
+.drop-zone:hover, .drop-zone.drag-over {
+  border-color: var(--uc-green-mid);
+  background: var(--uc-pale);
+}
+
+/* ── Tables ── */
+.table th { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: #6c757d; font-weight: 600; }
+.table td { vertical-align: middle; }
+.table-hover tbody tr:hover { background: #f8fff9; }
+
+/* ── Badges override ── */
+.badge { font-weight: 500; }
+
+/* ── Progress bars ── */
+.progress { border-radius: 99px; background: #e9ecef; }
+.progress-bar { border-radius: 99px; }
+
+/* ── Responsive ── */
+@media (max-width: 576px) {
+  .stat-value { font-size: 1.5rem; }
+  .container-fluid { padding-left: 1rem; padding-right: 1rem; }
+}
